@@ -1,0 +1,29 @@
+﻿星河玫瑰 · 网页与源码
+
+看效果
+请先解压整个文件夹，用 Chrome、Edge 或 Safari 打开「打开玫瑰.html」。图片、字体、音乐和脚本均已嵌入。聊天软件或压缩包内的预览可能无法播放动画。
+
+改代码
+用编辑器打开 source 文件夹。这是当前星河玫瑰改版的静态网页源码，不需要安装依赖或执行构建。
+修改后请打开 source/index.html 查看。外面的单文件离线版是交付时的快照，不会跟着源码更改。
+如需使用本地服务器，可在 source 目录执行 python -m http.server 8000 --bind 127.0.0.1，再打开 http://127.0.0.1:8000/ 。
+
+文件分工
+index.html        页面结构和按钮
+style.css         字体、布局、调色面板和手机适配
+app.js            配色、交互、镜头控制、绽放时间线、音乐和导出
+atmosphere.js     星光、涟漪和倒影
+engine/model.js   花瓣、枝叶和生长形变
+engine/glass.js   玻璃材质与光照着色器
+engine/view.js    WebGL 相机、灯光和渲染
+engine/portable.js  无 WebGL 2 或图形性能较低时的渲染
+engine/three.js   已打包的 Three.js 依赖
+art/              背景、图标、字体和音乐
+
+部署
+将 source 内的全部文件和子目录一起放到静态站点的发布目录，保留相对路径和文件名。若需保留旧版，可放在新的子目录下。
+
+来源
+基于 scsunchen 的 Stellar Rose V2 网页改编，原址 https://scsunchen.github.io/stellar-rose-v2/ 。
+本包提供改版的前端代码和素材。原站作者的开发仓库及历史版本不在包内。
+部分模型与着色器代码沿用原页面发布版本的变量名。第三方许可见 source/engine/three-LICENSE.txt 和 source/art/font-LICENSE.txt。
