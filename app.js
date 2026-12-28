@@ -230,11 +230,13 @@
       S.sweep=smooth(0,1.92,t);
       if(t>=2.1)finish()
     }else if(mode==='grow'){
-      const span=(slow||mm.matches)?2.4:7.6;
+      const span=mm.matches?2.4:(slow?3.6:7.6);
       const p=clamp(t/span);
       bloom.style.setProperty('--progress',p);
+      // 头一小段只亮着水面那点星光，之后茎叶才抽出来。
+      const q=clamp((p-.08)/.92);
       S.dissolve=0;
-      S.birth=1.14+5.36*p;
+      S.birth=1.14+5.36*q;
       S.stemProgress=smooth(1.18,2.88,S.birth);
       S.budScale=smooth(2.77,3.83,S.birth);
       S.open=.038+(OPEN-.038)*(1-Math.pow(1-clamp((S.birth-3.78)/2.36),1.74));

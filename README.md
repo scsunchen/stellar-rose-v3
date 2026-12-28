@@ -58,6 +58,12 @@ dist/
 
 发布：`dist/` 的内容推到 `gh-pages` 分支，Pages 的源设为 `gh-pages /`。仓库同时保留 `main` 分支的源码与构建脚本，两者互不覆盖。
 
+一条命令搞定（构建 + 强制推 gh-pages）：
+
+```
+GH_TOKEN=<有 repo 权限的 token> ./deploy.sh
+```
+
 ## 文件分工
 
 ```
