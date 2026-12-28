@@ -208,9 +208,19 @@
       charge:0,peak:0,ignite:0,birth:6.5,sweep:1,pulse:1});
     $('charge').hidden=true;setMode('idle');
   }
+  // Opening shot: a seed of light on the water, the stem rises, the bud forms, then unfolds.
+  function beginGrowth(){
+    home();
+    Object.assign(S,{dissolve:0,open:.038,budScale:0,stemProgress:0,holdGlow:0,charge:0,
+      peak:0,ignite:0,birth:1.14,sweep:0,pulse:0});
+    didFlash=false;
+    setMode('grow');
+    world.sparkle(S.cx*S.w,S.waterY*S.h,S.time,1.42);
+    world.ripple((.5+S.offsetX)*S.w,S.waterY*S.h,S.time);
+  }
   function replay(){
     if(mode==='grow'||mode==='unfurl'){finish();return}
-    home();finish();setMode('grow');world.sparkle(S.cx*S.w,S.cy*S.h,S.time,1.84)
+    beginGrowth();
   }
   function updateBloom(){
     const t=clock-modeAt;
@@ -220,20 +230,19 @@
       S.sweep=smooth(0,1.92,t);
       if(t>=2.1)finish()
     }else if(mode==='grow'){
-      const p=t/(mm.matches?2.1:6.9);
-      bloom.style.setProperty('--progress',clamp(p));
-      S.dissolve=p<.15?smooth(0,.15,p):0;
-      if(p>=.15){
-        S.birth=1.14+5.36*clamp((p-.15)/.85);
-        S.stemProgress=smooth(1.18,2.88,S.birth);
-        S.budScale=smooth(2.77,3.83,S.birth);
-        S.open=.038+(OPEN-.038)*(1-Math.pow(1-clamp((S.birth-3.78)/2.36),1.74));
-        S.charge=.7*smooth(2.68,3.79,S.birth)*(1-smooth(3.9,5.17,S.birth));
-        S.ignite=.66*smooth(2.89,3.81,S.birth)*(1-smooth(4,5.56,S.birth));
-        S.sweep=smooth(4.14,6.1,S.birth);S.pulse=smooth(4.47,6.28,S.birth);
-        S.peak=Math.sin(Math.PI*S.pulse)*.92;
-        if(!didFlash&&S.birth>5.05){sweepStars();didFlash=true}
-      }
+      const span=(slow||mm.matches)?2.4:7.6;
+      const p=clamp(t/span);
+      bloom.style.setProperty('--progress',p);
+      S.dissolve=0;
+      S.birth=1.14+5.36*p;
+      S.stemProgress=smooth(1.18,2.88,S.birth);
+      S.budScale=smooth(2.77,3.83,S.birth);
+      S.open=.038+(OPEN-.038)*(1-Math.pow(1-clamp((S.birth-3.78)/2.36),1.74));
+      S.charge=.7*smooth(2.68,3.79,S.birth)*(1-smooth(3.9,5.17,S.birth));
+      S.ignite=.66*smooth(2.89,3.81,S.birth)*(1-smooth(4,5.56,S.birth));
+      S.sweep=smooth(4.14,6.1,S.birth);S.pulse=smooth(4.47,6.28,S.birth);
+      S.peak=Math.sin(Math.PI*S.pulse)*.92;
+      if(!didFlash&&S.birth>5.05){sweepStars();didFlash=true}
       if(p>=1)finish();
     }else if(mode==='hold'){
       const a=clamp(t/1.64);S.open=mix(phaseStart,.037,ease(a));
@@ -545,7 +554,7 @@
     }else usePortable();
     layout(true);
     syncPalette();
-    if(!slow&&!mm.matches)setMode('intro');
+    if(!mm.matches)beginGrowth();
     schedule()
   }
   document.addEventListener('visibilitychange',()=>{

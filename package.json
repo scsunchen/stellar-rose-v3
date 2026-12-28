@@ -1,0 +1,14 @@
+{
+  "name": "stellar-rose-v3",
+  "private": true,
+  "type": "module",
+  "version": "3.0.0",
+  "description": "星河玫瑰 · Stellar Rose V3 —— 纯静态 WebGL 单页；源码可读，npm run build 生成 dist/ 发布产物",
+  "scripts": {
+    "build": "node build.mjs",
+    "preview": "node build.mjs --serve"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  }
+}
