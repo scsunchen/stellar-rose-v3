@@ -9,10 +9,10 @@
   const setColor=(uniform,rgb)=>uniform.value.set(rgb[0]/255,rgb[1]/255,rgb[2]/255);
 
   window.crystalRose = (canvas) => {
-    const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true,
-      preserveDrawingBuffer:true,powerPreference:'high-performance'});
+    const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,
+      preserveDrawingBuffer:false,powerPreference:'high-performance'});
     if(!gl) throw Error("WebGL2 unavailable");
-    const renderer=new Renderer({canvas,context:gl,alpha:true,premultipliedAlpha:true,antialias:true,preserveDrawingBuffer:true});
+    const renderer=new Renderer({canvas,context:gl,alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:false});
 
     renderer.setClearColor(0x000000,0);
     const scene=new Scene(), group=new Group(), cam=new Camera(31.4,1,.12,60);
@@ -73,7 +73,7 @@
         px=w;
         renderer.setSize(w,h,false);
         u.resolution.value.set(w,h);
-        const ratio=.64;
+        const ratio=.56;
         for(const fb of [ids,back]) fb.setSize(Math.ceil(w*ratio),Math.ceil(h*ratio));
       }
       cam.aspect=W/H; cam.updateProjectionMatrix();

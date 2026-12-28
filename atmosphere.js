@@ -130,7 +130,7 @@
     function ripple(x,y,t){splashes.push({x,y,t});if(splashes.length>8)splashes.shift()}
     function sparkle(x,y,t,n=1){flares.push({x,y,t,n});if(flares.length>5)flares.shift()}
     function resize(s){
-      const scale=Math.min(devicePixelRatio||1,2,Math.sqrt(3200000/(s.w*s.h)));
+      const scale=Math.min(devicePixelRatio||1,1.55,Math.sqrt(3200000/(s.w*s.h)));
       for(const c of [front,rear]){c.width=Math.ceil(s.w*scale);c.height=Math.ceil(s.h*scale);
         c.getContext('2d').setTransform(scale,0,0,scale,0,0)}
     }

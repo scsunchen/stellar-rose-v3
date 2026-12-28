@@ -209,11 +209,14 @@
     $('charge').hidden=true;setMode('idle');
   }
   // Opening shot: a seed of light on the water, the stem rises, the bud forms, then unfolds.
-  function beginGrowth(){
-    home();
+  function seedState(){
     Object.assign(S,{dissolve:0,open:.038,budScale:0,stemProgress:0,holdGlow:0,charge:0,
       peak:0,ignite:0,birth:1.14,sweep:0,pulse:0});
     didFlash=false;
+  }
+  function beginGrowth(){
+    home();
+    seedState();
     setMode('grow');
     world.sparkle(S.cx*S.w,S.waterY*S.h,S.time,1.42);
     world.ripple((.5+S.offsetX)*S.w,S.waterY*S.h,S.time);
@@ -419,10 +422,8 @@
     const out=document.createElement('canvas'),scale=Math.min(2.5,Math.max(1,2200/Math.max(S.w,S.h)));
     out.width=Math.round(S.w*scale);out.height=Math.round(S.h*scale);
     const c=out.getContext('2d'),img=$('lake');
-    if(slow){
-      // Export the detailed mesh even when the preview uses motion sampling.
-      engine.paint(S,1);world.reflect(S);world.draw(S);
-    }
+    // 截图前立刻用最高质量重绘一次（渲染缓冲不保留，必须同帧取像素）
+    engine.paint(S,1);world.reflect(S);world.draw(S);
     if(!img.complete)await img.decode();
     c.scale(scale,scale);c.fillStyle='#020718';c.fillRect(0,0,S.w,S.h);
     const w=parseFloat(img.style.width),h=parseFloat(img.style.height);
@@ -485,6 +486,8 @@
     return moving
   }
   let raf=0,lastReflection=-1000,slowFrames=0;
+  // 自适应渲染分辨率：先按 0.82 起步（填充率省一半），稳定后再决定升/降。
+  let quality=.82,costEma=0,lastQualityAt=0;
   function schedule(){cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
   function loop(now){
     if(document.hidden)return;
@@ -498,11 +501,19 @@
     if(paint&&(invalid||now-lastGlass>=(slow?32:14))){
       const reduced=slow&&(motion||points.size>0||adjusting),st=performance.now();
       try{
-        engine.paint(S,reduced?.59:1);
+        engine.paint(S,slow?(reduced?.59:.86):quality);
         if(slow||now-lastReflection>83||invalid){world.reflect(S);lastReflection=now}
         if(!slow&&lastGlass>=0){
-          if(performance.now()-st>104)slowFrames++;else slowFrames=0;
-          if(slowFrames>=2){usePortable();return}
+          const cost=performance.now()-st;
+          costEma=costEma?costEma*.82+cost*.18:cost;
+          // 每半秒最多动一档，避免来回抖
+          if(now-lastQualityAt>520){
+            if(costEma>26&&quality>.6){quality=Math.max(.6,quality-.14);lastQualityAt=now;invalid=true}
+            else if(costEma<8&&quality<1&&now-lastQualityAt>2400){quality=Math.min(1,quality+.1);lastQualityAt=now;invalid=true}
+          }
+          // 只有降到最低档还慢到离谱才退回 2D 兜底，避免真机被误降级后画面变糊
+          if(cost>200&&quality<=.62)slowFrames++;else slowFrames=0;
+          if(slowFrames>=6){usePortable();return}
         }
       }catch(err){
         if(!slow){usePortable();return}
@@ -510,7 +521,7 @@
       }
       lastGlass=now;afterMotion=motion;invalid=false
     }
-    if(lastGlass===now||now-lastSky>=(mm.matches&&!motion?500:slow?55:31)){
+    if(lastGlass===now||now-lastSky>=(mm.matches&&!motion?520:slow?60:38)){
       world.draw(S);lastSky=now
     }
   }
@@ -546,18 +557,33 @@
     targets.hover=targets.dx=targets.dy=0;
   }
   function start(){
-    if(readyForGlass()){
-      try{
-        engine=crystalRose(glass);
-        glass.addEventListener('webglcontextlost',e=>{
-          e.preventDefault();usePortable()
-        },{once:true})
-      }catch{usePortable()}
-    }else usePortable();
+    // 先把星空与湖面画出来（纯 2D，几乎不耗时），开屏立刻有画面，不给人白屏卡住的感觉
     layout(true);
     syncPalette();
-    if(!mm.matches)beginGrowth();
-    schedule()
+    seedState();
+    try{world.draw(S)}catch{}
+    const veil=$('veil');
+    const boot=()=>{
+      if(readyForGlass()){
+        try{
+          engine=crystalRose(glass);
+          glass.addEventListener('webglcontextlost',e=>{
+            e.preventDefault();usePortable()
+          },{once:true})
+        }catch{usePortable()}
+      }else usePortable();
+      layout(true);
+      // 着色器编译完了先真画一帧；遮罩淡出时看到的就是水面上那点星光，接着才开始生长
+      try{engine.paint(S,quality);world.reflect(S);world.draw(S)}catch{}
+      schedule();
+      if(mm.matches){finish();veil.classList.add('out');return}
+      requestAnimationFrame(()=>{
+        veil.classList.add('out');
+        setTimeout(()=>beginGrowth(),380);
+      });
+    };
+    // 让浏览器先把遮罩与星空画上屏，两帧之后再编译着色器
+    requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(boot,80)));
   }
   document.addEventListener('visibilitychange',()=>{
     last=0;
