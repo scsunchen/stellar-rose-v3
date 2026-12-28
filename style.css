@@ -240,14 +240,24 @@ details[open] svg{transform:rotate(180deg)}
 @media(max-width:390px) and (min-height:571px){.actions{gap:6px;padding-left:16px;padding-right:16px}}
 @media(max-width:359px){#colors{gap:3px}#colors label{gap:5px}#tune{width:32px}.hint{font-size:.75rem}}
 
-/* 开屏遮罩：首帧着色器编译期间先给一点星尘呼吸，避免硬卡顿的观感 */
+/* 开屏加载：百分比跟随真实初始化阶段，着色器编译期间也有明确反馈 */
 #veil{position:absolute;inset:0;z-index:9;display:grid;place-items:center;
   background:radial-gradient(72% 56% at 50% 62%,#0a1734 0%,#050d22 46%,#01040f 100%);
   transition:opacity .62s ease,visibility .62s}
-#veil i{width:7px;height:7px;border-radius:50%;background:#e8f7ff;
+.veilInner{position:relative;display:flex;flex-direction:column;align-items:center;width:212px}
+.veilSeed{width:7px;height:7px;border-radius:50%;background:#e8f7ff;margin-bottom:31px;
   box-shadow:0 0 16px 5px #9ad8ffa8,0 0 52px 17px #4d8dff5c;animation:veilSeed 2.1s ease-in-out infinite}
-#veil::after{content:"";position:absolute;width:134px;height:134px;border-radius:50%;
+.veilInner::before{content:"";position:absolute;top:-63px;width:134px;height:134px;border-radius:50%;
   border:1px solid #8fc4ff2e;animation:veilHalo 2.4s ease-out infinite}
+.veilName{margin:0;color:var(--cream);font:400 1.6rem/1.3 var(--serif);letter-spacing:.26em;text-indent:.26em}
+.veilEn{margin:8px 0 35px;color:var(--gold);font:400 .61rem/1.3 Georgia,serif;letter-spacing:.34em;text-indent:.34em;opacity:.76}
+.veilTrack{width:184px;height:2px;overflow:hidden;border-radius:2px;background:#c4d8ff1c}
+#veilFill{display:block;width:100%;height:100%;border-radius:inherit;transform:scaleX(.04);transform-origin:left center;
+  background:linear-gradient(90deg,#629cd7,#d8edff 72%,#ffe1a8);box-shadow:0 0 10px #9bd9ff8a;
+  transition:transform .38s cubic-bezier(.22,.7,.24,1)}
+.veilMeta{display:flex;justify-content:space-between;width:184px;margin-top:12px;color:#afc3df;
+  font-size:.68rem;letter-spacing:.08em}
+#veilPct{min-width:32px;text-align:right;color:#dce9f8;font-variant-numeric:tabular-nums}
 #veil.out{opacity:0;visibility:hidden}
 @keyframes veilSeed{0%,100%{transform:scale(.8);opacity:.7}50%{transform:scale(1.15);opacity:1}}
 @keyframes veilHalo{0%{transform:scale(.42);opacity:.5}100%{transform:scale(1.3);opacity:0}}

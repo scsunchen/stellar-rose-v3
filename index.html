@@ -39,7 +39,15 @@
     </defs>
   </svg>
   <main id="stage">
-    <div id="veil" aria-hidden="true"><i></i></div>
+    <div id="veil" role="status" aria-live="polite" aria-label="正在载入星河玫瑰">
+      <div class="veilInner">
+        <i class="veilSeed" aria-hidden="true"></i>
+        <p class="veilName">星河玫瑰</p>
+        <p class="veilEn" lang="en">STELLAR ROSE</p>
+        <div class="veilTrack" id="veilTrack" role="progressbar" aria-label="加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4"><b id="veilFill"></b></div>
+        <div class="veilMeta"><span id="veilText">正在唤醒湖面</span><span id="veilPct">4%</span></div>
+      </div>
+    </div>
     <div id="artwork">
       <img id="lake" src="./art/lake.webp" fetchpriority="high" alt="" draggable="false">
       <canvas id="heavens" aria-hidden="true"></canvas>

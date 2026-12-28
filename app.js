@@ -556,34 +556,59 @@
     slow=true;engine=portableRose(glass);invalid=true;
     targets.hover=targets.dx=targets.dy=0;
   }
-  function start(){
-    // 先把星空与湖面画出来（纯 2D，几乎不耗时），开屏立刻有画面，不给人白屏卡住的感觉
-    layout(true);
-    syncPalette();
-    seedState();
-    try{world.draw(S)}catch{}
-    const veil=$('veil');
-    const boot=()=>{
-      if(readyForGlass()){
-        try{
-          engine=crystalRose(glass);
-          glass.addEventListener('webglcontextlost',e=>{
-            e.preventDefault();usePortable()
-          },{once:true})
-        }catch{usePortable()}
-      }else usePortable();
-      layout(true);
-      // 着色器编译完了先真画一帧；遮罩淡出时看到的就是水面上那点星光，接着才开始生长
-      try{engine.paint(S,quality);world.reflect(S);world.draw(S)}catch{}
-      schedule();
-      if(mm.matches){finish();veil.classList.add('out');return}
-      requestAnimationFrame(()=>{
-        veil.classList.add('out');
-        setTimeout(()=>beginGrowth(),380);
-      });
+  async function start(){
+    const veil=$('veil'),fill=$('veilFill'),pct=$('veilPct'),text=$('veilText'),track=$('veilTrack');
+    let loaded=4;
+    // 百分比只在真实阶段完成后推进，不跑假计时器。
+    const progress=(value,label)=>{
+      loaded=Math.max(loaded,value);
+      fill.style.transform=`scaleX(${loaded/100})`;
+      pct.textContent=Math.round(loaded)+'%';
+      track.setAttribute('aria-valuenow',String(Math.round(loaded)));
+      if(label)text.textContent=label;
     };
-    // 让浏览器先把遮罩与星空画上屏，两帧之后再编译着色器
-    requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(boot,80)));
+    const frame=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(resolve,24))));
+    const wait=(promise,ms)=>Promise.race([
+      Promise.resolve(promise).catch(()=>{}),
+      new Promise(resolve=>setTimeout(resolve,ms))
+    ]);
+    progress(8,'正在唤醒湖面');
+    layout(true);syncPalette();seedState();
+    const lake=$('lake');
+    await wait(lake.complete?lake.decode?.():new Promise(resolve=>{lake.onload=resolve;lake.onerror=resolve}),4000);
+    await wait(document.fonts?.ready,2600);
+    await frame();
+    progress(24,'正在铺开星河');
+    try{world.draw(S)}catch{}
+    await frame();
+    progress(42,'正在准备星光');
+    const useGlass=readyForGlass();
+    await frame();
+    progress(62,'正在雕琢玻璃花瓣');
+    if(useGlass){
+      try{
+        engine=crystalRose(glass);
+        glass.addEventListener('webglcontextlost',e=>{
+          e.preventDefault();usePortable()
+        },{once:true})
+      }catch{usePortable()}
+    }else usePortable();
+    layout(true);
+    await frame();
+    progress(82,'正在点亮玫瑰');
+    // 真正画完第一帧才算加载完成，避免进度走完却仍是空白。
+    try{engine.paint(S,quality)}catch{}
+    await frame();
+    progress(96,'湖面即将泛起涟漪');
+    try{world.reflect(S);world.draw(S)}catch{}
+    schedule();
+    await frame();
+    progress(100,'星光已就绪');
+    if(mm.matches){finish();veil.classList.add('out');return}
+    setTimeout(()=>{
+      veil.classList.add('out');
+      setTimeout(()=>beginGrowth(),380);
+    },180);
   }
   document.addEventListener('visibilitychange',()=>{
     last=0;
